@@ -26,6 +26,7 @@ body{margin:0;background:var(--white);color:var(--ink);font-family:"Noto Sans JP
 .round{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif}
 .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
+.sr-only:focus{position:fixed;top:12px;left:12px;width:auto;height:auto;margin:0;padding:10px 18px;clip:auto;overflow:visible;z-index:100;background:var(--white);color:var(--green-dd);border-radius:999px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.18)}
 a{color:var(--green-d)}
 :focus-visible{outline:3px solid var(--green-dd);outline-offset:2px;border-radius:6px}
 
@@ -137,7 +138,7 @@ footer{background:var(--green);color:#fff;margin-top:60px;border-radius:38px 38p
 </style>
 </head>
 <body>
-<a class="sr-only" href="#works">本文へスキップ</a>
+<a class="sr-only" href="#top">本文へスキップ</a>
 <header><div class="wrap bar">
   <a class="logo" href="#top"><span class="dot"></span>SHIMBO</a>
   <nav class="nav" aria-label="グローバル">
@@ -302,7 +303,7 @@ footer{background:var(--green);color:#fff;margin-top:60px;border-radius:38px 38p
   <span class="d round">G</span><span><small>成果物リポジトリ</small><b>GitHub を見る</b></span>
 </a>
 
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="成果物の拡大">
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lbttl" aria-describedby="lbdesc">
   <button class="lb-x" id="lbx" aria-label="閉じる">✕</button>
   <div class="lb-in">
     <div class="lb-im"><img id="lbimg" src="" alt=""></div>
