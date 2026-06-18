@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; script-src 'self' 'unsafe-inline'; base-uri 'none'; object-src 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SHIMBO — AI開発 / Claude Code ポートフォリオ</title>
 <meta name="description" content="Claude Code を軽に SubAgent・Skill・スラッシュコマンド・外部連携までを実装した AI 開発の成果物ショーケース。">
@@ -26,7 +27,7 @@ body{margin:0;background:var(--white);color:var(--ink);font-family:"Noto Sans JP
 .wrap{max-width:1140px;margin:0 auto;padding:0 22px}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 a{color:var(--green-d)}
-:focus-visible{outline:3px solid var(--green);outline-offset:2px;border-radius:6px}
+:focus-visible{outline:3px solid var(--green-dd);outline-offset:2px;border-radius:6px}
 
 /* header */
 header{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
@@ -50,7 +51,7 @@ h1.round{font-size:clamp(32px,5.6vw,58px);line-height:1.16;margin:0 0 18px;font-
 .lead{font-size:clamp(15px,1.5vw,18px);max-width:62ch;color:#eafaf1;margin:0 0 28px}
 .ctas{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:34px}
 .btn{border:none;border-radius:999px;padding:13px 26px;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px;color:#fff;transition:filter .15s,transform .15s}
-.btn.coral{background:var(--coral)} .btn.amber{background:var(--amber)}
+.btn.coral{background:var(--coral)} .btn.amber{background:var(--amber);color:var(--ink)}
 .btn.ghost{background:transparent;border:1.5px solid rgba(255,255,255,.7)}
 .btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .stats{display:flex;gap:14px;flex-wrap:wrap}
@@ -86,7 +87,7 @@ h1.round{font-size:clamp(32px,5.6vw,58px);line-height:1.16;margin:0 0 18px;font-
 .thumb{display:block;height:152px;background:#0e0e10;overflow:hidden}
 .thumb img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
 .body{padding:15px 16px 18px;display:flex;flex-direction:column;gap:6px}
-.tag{align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--green-d);background:var(--mint);border-radius:999px;padding:3px 10px}
+.tag{align-self:flex-start;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--green-dd);background:var(--mint);border-radius:999px;padding:3px 10px}
 .ttl{font-weight:700;font-size:15.5px;line-height:1.5}
 .dsc{font-size:13px;color:var(--muted);line-height:1.72}
 
@@ -311,21 +312,34 @@ footer{background:var(--green);color:#fff;margin-top:60px;border-radius:38px 38p
 
 <script>
 const DATA=[{"tag": "git", "title": "プライベートリポジトリ運用", "desc": "GitHub にリポジトリを作成し、commit → push までを自動化。.gitignore で機密設定を除外し、main を origin と同期。"}, {"tag": "subagent", "title": "code-reviewer エージェント作成", "desc": "Next.js / Supabase / Stripe / TypeScript スタック向けに、レビュー専用（読み取り限定）の SubAgent を設計。"}, {"tag": "subagent", "title": "3段パイプライン実行", "desc": "doc-writer → code-reviewer → test-runner を順に実行。ドキュメント生成・レビュー・テスト（32件全成功）を一括で。"}, {"tag": "skill", "title": "文字数カウント Skill 作成", "desc": "改行・スペースの有無による 4 パターンで文字数を測る Skill を作成し、既知値で検証。"}, {"tag": "skill", "title": "SEO ブログ執筆エージェント", "desc": "chara-counter Skill をフロントマターで指定し、目標文字数±5% に収束させる執筆エージェント。"}, {"tag": "skill", "title": "E-E-A-T チェッカー連携", "desc": "eeat-checker Skill を seo-blog-writer に紐づけ、執筆〜納品で信頼性（出典・経験・根拠）を自動点検。"}, {"tag": "command", "title": "順次実行スラッシュコマンド", "desc": "analyzer → builder → reviewer を3段で回す build-and-review を作成。Critical 時は差し戻しループ（最大2周）。"}, {"tag": "mcp", "title": "Chrome 連携で見出し取得", "desc": "Claude in Chrome で 3 つのニュースサイトを巡回し、トップ見出しをサイト別に整理。"}];
-const lb=document.getElementById('lb'),img=document.getElementById('lbimg');
+const lb=document.getElementById('lb'),img=document.getElementById('lbimg'),
+  lbTag=document.getElementById('lbtag'),lbTtl=document.getElementById('lbttl'),
+  lbDesc=document.getElementById('lbdesc'),lbX=document.getElementById('lbx'),
+  bg=document.querySelector('main');
 let lastFocus=null;
-function openLb(i,card){const d=DATA[i];lastFocus=document.activeElement;
-  img.src=card.querySelector('img').src;img.alt=d.title;
-  document.getElementById('lbtag').textContent=d.tag;
-  document.getElementById('lbttl').textContent=d.title;
-  document.getElementById('lbdesc').textContent=d.desc;
-  lb.classList.add('open');document.getElementById('lbx').focus();}
-function closeLb(){lb.classList.remove('open');img.src='';if(lastFocus)lastFocus.focus();}
+function openLb(i,card){const d=DATA[i];if(!d)return;
+  const cardImg=card.querySelector('img');
+  lastFocus=document.activeElement;
+  img.src=cardImg?cardImg.src:'';img.alt=d.title;
+  lbTag.textContent=d.tag;
+  lbTtl.textContent=d.title;
+  lbDesc.textContent=d.desc;
+  if(bg){bg.inert=true;bg.setAttribute('aria-hidden','true');}
+  lb.classList.add('open');lbX.focus();}
+function closeLb(){lb.classList.remove('open');img.src='';
+  if(bg){bg.inert=false;bg.removeAttribute('aria-hidden');}
+  if(lastFocus)lastFocus.focus();}
 document.querySelectorAll('.card').forEach(c=>c.addEventListener('click',()=>openLb(+c.dataset.i,c)));
-document.getElementById('lbx').addEventListener('click',closeLb);
+lbX.addEventListener('click',closeLb);
 lb.addEventListener('click',e=>{if(e.target===lb)closeLb();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.classList.contains('open'))closeLb();});
-const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
-document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+const reveals=document.querySelectorAll('.reveal');
+if('IntersectionObserver'in window){
+  const io=new IntersectionObserver((es)=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.12});
+  reveals.forEach(el=>io.observe(el));
+}else{
+  reveals.forEach(el=>el.classList.add('in'));
+}
 </script>
 </body>
 </html>
